@@ -1,0 +1,117 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam PackageStyle rectangle
+
+package com.Lat1 {
+
+    interface Bookable {
+        + book() : void
+        + cancel() : void
+        + getConfirmationNumber() : int
+    }
+
+    abstract class Reservation <<sealed>> {
+        private confirmationNumber : int
+        private customerName : String
+        private price : double
+        
+        + Reservation(confirmationNumber: int, customerName: String, price: double)
+        + getConfirmationNumber() : int
+        + getCustomerName() : String
+        + getPrice() : double
+        + {abstract} display() : void
+    }
+
+    class FlightReservation <<final>> {
+        private passengerName : String
+        private flight : Flight
+        
+        + FlightReservation(confirmationNumber: int, passengerName: String, flight: Flight)
+        + display() : void
+        + book() : void
+        + cancel() : void
+    }
+
+    class HotelReservation <<final>> {
+        private guestName : String
+        private hotel : Hotel
+        
+        + HotelReservation(confirmationNumber: int, guestName: String, price: double, hotel: Hotel)
+        + display() : void
+        + book() : void
+        + cancel() : void
+    }
+
+    class Flight {
+        private flightNumber : String
+        private origin : String
+        private destination : String
+        private date : String
+        private seatsAvailable : int
+        private price : double
+        
+        + Flight(flightNumber: String, origin: String, destination: String, date: String, seatsAvailable: int, price: double)
+        + getFlightNumber() : String
+        + getOrigin() : String
+        + getDestination() : String
+        + getSeatsAvailable() : int
+        + setSeatsAvailable(seatsAvailable: int) : void
+    }
+
+    class Hotel {
+        private hotelId : String
+        private hotelName : String
+        private location : String
+        private roomsAvailable : int
+        private pricePerNight : double
+        
+        + Hotel(hotelId: String, hotelName: String, location: String, roomsAvailable: int, pricePerNight: double)
+        + getHotelId() : String
+        + getHotelName() : String
+        + getLocation() : String
+    }
+
+    class TravelApp {
+        private availableFlights : List<Flight>
+        private availableHotels : List<Hotel>
+        private activeBookings : List<Bookable>
+        
+        + TravelApp()
+        + searchFlight(origin: String, destination: String) : void
+        + searchHotel(location: String) : void
+        + bookFlight(flightNumber: String, passengerName: String) : void
+        + bookHotel(hotelId: String, guestName: String) : void
+        + cancelReservation(confirmationNumber: int) : void
+        + viewReservation() : void
+    }
+
+    class ConfirmationGenerator <<final>> {
+        + {static} generateCode() : int
+    }
+
+    class ReservationNotFoundException {
+        - {static} serialVersionUID : long
+        + ReservationNotFoundException(message: String)
+    }
+
+    class Main {
+        + {static} main(args: String[]) : void
+    }
+
+    ' Relasi Antarkelas Sesuai Konsep OOP Deskripsi
+    Bookable <|.. Reservation : implements
+    Reservation <|-- FlightReservation : extends
+    Reservation <|-- HotelReservation : extends
+
+    FlightReservation o-- Flight : aggregation
+    HotelReservation o-- Hotel : aggregation
+
+    TravelApp --> Bookable : menggunakan ArrayList (Polymorphism)
+    TravelApp --> Flight : menggunakan ArrayList
+    TravelApp --> Hotel : menggunakan ArrayList
+    
+    TravelApp ..> ConfirmationGenerator : menggunakan
+    TravelApp ..> ReservationNotFoundException : throws
+    Main ..> TravelApp : instantiates
+}
+@enduml
